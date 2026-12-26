@@ -208,4 +208,7 @@ Finally, reviewing the original report helped identify the tools, phishing techn
 
 ---
 
+# 9. Disclaimer
+
+This analysis was performed in a controlled laboratory environment provided by TryHackMe for educational purposes only.
 
