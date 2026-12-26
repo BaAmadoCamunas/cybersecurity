@@ -134,4 +134,43 @@ These findings connected the investigated indicators with the broader attack cam
 
 # 4. Indicators of Compromise (IOCs)
 
+The following indicators and artefacts were identified during the investigation.
+
+| Indicator | Value | Context |
+|---|---|---|
+| IP Address | `101[.]99[.]76[.]120` | Flagged IP provided in the scenario |
+| SHA256 | `5d0509f68a9b7c415a726be75a078180e3f02e59866f193b0a99eee8e39c874f` | Hash of the initial suspicious file |
+| Filename | `syshelpers.exe` | File associated with the flagged SHA256 |
+| File Type | `Win32 EXE` | Identified file type |
+| Execution Parent | `361GJX7J` | First execution parent listed |
+| Execution Parent | `installer.exe` | Second execution parent listed |
+| Dropped File | `Aclient.exe` | File identified in the initial report |
+| Dropped File | `searchhost.exe` | File identified in installer.exe report |
+| Dropped File | `syshelpers.exe` | File identified in installer.exe report |
+| Dropped File | `nat.vbs` | File identified in installer.exe report |
+| Dropped File | `runsys.vbs` | File identified in installer.exe report |
+| Malware Family | `AsyncRAT` | Family associated with the investigated files |
+| Tool | `ChromeKatz` | Tool used for Chrome cookie theft |
+| Technique | `ClickFix` | Phishing technique identified in the report |
+| Platform | `Discord` | Platform used for redirection |
+
+---
+
+# 5. Findings
+
+The investigation led to the following conclusions:
+
+- **Initial File Identification:** the flagged SHA256 hash was associated with `syshelpers.exe`, identified as a Win32 executable.
+
+- **Execution Relationships:** the execution parent information identified `361GJX7J` and `installer.exe`, providing additional artefacts for investigation.
+
+- **Dropped Files:** the investigation identified `Aclient.exe` and four additional malicious files associated with `installer.exe`: `searchhost.exe`, `syshelpers.exe`, `nat.vbs` and `runsys.vbs`.
+
+- **Malware Attribution:** information found in the VirusTotal Offline comments linked the investigated files to the AsyncRAT malware family.
+
+- **Threat Intelligence Correlation:** the external report connected the investigated indicators to a campaign involving hijacked Discord invitations and multi-stage malware delivery.
+
+- **Attack Techniques and Tools:** the report identified ChromeKatz as the tool used for Chrome cookie theft, ClickFix as the phishing technique and Discord as the redirection platform.
+
+
 
