@@ -1,17 +1,139 @@
-# Threat Intelligence
+# Invite Only
 
-This section focuses on enriching and analyzing indicators of compromise (IOCs) using threat intelligence techniques.
+---
 
-## Overview
+# 1. Overview
 
-The goal is to understand how SOC analysts use external data sources to contextualize and investigate potential threats.
+This investigation is based on the **Invite Only** room from TryHackMe. In this scenario, a SOC analyst working for TrySecureMe, a Managed Server Provider, is tasked with investigating suspicious indicators escalated by a Level 1 analyst.
 
-Topics may include:
-- IP and domain analysis
-- File and hash reputation
-- IOC enrichment
-- Threat context analysis
+The investigation starts with two flagged indicators:
 
-## Status
+- **Flagged IP:** `101[.]99[.]76[.]120`
+- **Flagged SHA256:** `5d0509f68a9b7c415a726be75a078180e3f02e59866f193b0a99eee8e39c874f`
 
-Work in progress. Write-ups will be added as they are completed.
+The objective is to investigate these indicators using the VirusTotal Offline application provided in the virtual machine, identify related files and execution relationships and research the associated threat intelligence to understand the attack techniques and tools involved.
+
+
+---
+
+# 2. Objectives
+
+- Analyse the flagged SHA256 hash and identify the associated file.
+- Investigate the file's execution parents and dropped files.
+- Examine related files to identify additional malicious artefacts.
+- Investigate the flagged IP address and determine the associated malware family.
+- Locate the original threat intelligence report.
+- Identify the tools, techniques and platforms involved in the attack.
+
+---
+
+# 3. Evidence Analysis
+
+## 3.1. Initial Hash Investigation
+
+The investigation began by submitting the SHA256 hash provided in the scenario to the **VirusTotal Offline** application. The returned report provided information about the associated file, identifying it as:
+
+- **Filename:** `syshelpers.exe`
+- **File type:** `Win32 EXE`
+- **SHA256:** `5d0509f68a9b7c415a726be75a078180e3f02e59866f193b0a99eee8e39c874f`
+
+This established the initial file identity and provided a starting point for investigating its execution relationships.
+
+![Initial hash overview](images/invite-only-hash-overview.png)
+
+---
+
+## 3.2. Execution Parents Analysis
+
+The **Execution Parents** section of the initial report was examined to identify the files associated with the execution of the flagged sample. The execution parents were listed in the following chronological order:
+
+1. `361GJX7J`
+2. `installer.exe`
+
+The associated hashes were noted for further investigation.
+
+![Execution parents](images/invite-only-execution-parents.png)
+
+---
+
+## 3.3. Initial Dropped Files Investigation
+
+The **Dropped Files** section of the original `syshelpers.exe` report was then examined. The following file was identified:
+
+- `AClient.exe`
+
+This file was recorded as an artefact dropped by the investigated sample, providing another element for further analysis.
+
+![Initial dropped files](images/invite-only-initial-dropped-files.png)
+
+---
+
+## 3.4. Installer.exe Dropped Files Analysis
+
+To investigate the execution chain further, the hash associated with `installer.exe` was searched in VirusTotal Offline. The **Dropped Files** section of its report revealed four malicious files, listed in the following order:
+
+1. `searchhost.exe`
+2. `syshelpers.exe`
+3. `nat.vbs`
+4. `runsys.vbs`
+
+The presence of multiple executable and VBScript files indicates a multi-file malware delivery process. These relationships expanded the investigation beyond the initial flagged hash.
+
+![Installer dropped files](images/invite-only-installer-dropped-files.png)
+
+---
+
+## 3.5. Flagged IP Investigation
+
+The next stage focused on the flagged IP address:
+
+`101[.]99[.]76[.]120`
+
+The IP address was searched in VirusTotal Offline, and the **Comments** section was reviewed. A comment posted by an anonymous user provided two relevant pieces of information:
+
+- The malware family associated with the investigated files was **AsyncRAT**.
+- A URL pointing to an external threat intelligence report containing additional information about the campaign.
+
+This comment provided a pivot from the technical indicators to the broader threat intelligence investigation.
+
+![VirusTotal comment](images/invite-only-virustotal-comment.png)
+
+---
+
+## 3.6. Original Threat Intelligence Report
+
+The URL found in the VirusTotal Offline comment led to the original threat intelligence report:
+
+**From Trust to Threat: Hijacked Discord Invites Used for Multi-Stage Malware Delivery**
+
+The report provided additional context about the attack and enabled the identification of the tools and techniques used by the attackers.
+
+![Original threat intelligence report](images/invite-only-original-report.png)
+
+---
+
+## 3.7. Attack Techniques and Tools
+
+The original report was reviewed to identify relevant details about the attack.
+
+**Cookie theft tool: ChromeKatz**
+
+The attackers used **ChromeKatz** to steal cookies from the Google Chrome browser.
+
+**Phishing technique: ClickFix**
+
+The attack involved the **ClickFix** phishing technique, which uses deceptive instructions to persuade victims to perform actions that can lead to malicious code execution.
+
+**Redirection platform: Discord**
+
+The attackers used **Discord** as a platform to redirect users to malicious servers through hijacked invitation links.
+
+These findings connected the investigated indicators with the broader attack campaign.
+
+![Attack techniques and tools](images/invite-only-attack-details.png)
+
+---
+
+# 4. Indicators of Compromise (IOCs)
+
+
