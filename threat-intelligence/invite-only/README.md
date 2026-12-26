@@ -172,5 +172,40 @@ The investigation led to the following conclusions:
 
 - **Attack Techniques and Tools:** the report identified ChromeKatz as the tool used for Chrome cookie theft, ClickFix as the phishing technique and Discord as the redirection platform.
 
+--- 
+
+# 6. Mitigation Recommendations
+
+Based on the findings, the following defensive measures are recommended:
+
+- **Endpoint Detection and Response:** deploy and maintain EDR solutions to detect suspicious executable activity, script execution and potentially malicious file creation.
+- **File and Hash Monitoring:** monitor suspicious files and correlate their hashes against available threat intelligence sources.
+- **Execution Monitoring:** investigate unusual parent-child process relationships and unexpected executable or script activity.
+- **Script Execution Controls:** apply appropriate restrictions and monitoring for potentially abused scripting technologies.
+- **Browser Security:** monitor suspicious browser activity and investigate potential attempts to steal browser session cookies.
+- **Credential and Session Protection:** implement measures to protect browser sessions and invalidate potentially compromised sessions when necessary.
+- **Phishing Awareness:** educate users about deceptive instructions and social engineering techniques such as ClickFix.
+- **External Platform Monitoring:** monitor suspicious links and redirections distributed through collaboration and communication platforms.
+- **Threat Intelligence Integration:** enrich security alerts with external threat intelligence to improve indicator correlation and incident investigation.
+
+---
+
+# 7. Lessons Learned
+
+This investigation demonstrates the importance of correlating multiple indicators during a SOC investigation rather than analysing each artefact in isolation. Starting with a single SHA256 hash made it possible to identify the associated executable and follow its execution relationships. Investigating the related files and the flagged IP address provided additional context and helped establish a connection with the AsyncRAT malware family.
+
+The investigation also highlights the value of threat intelligence sources. A comment in VirusTotal Offline provided a reference to the original report, allowing the technical findings to be connected with the broader attack campaign.
+
+Finally, reviewing the original report helped identify the tools, phishing techniques and platforms involved, demonstrating how technical indicator analysis and external threat intelligence complement each other during incident investigation.
+
+---
+
+# 8. Tools Used
+
+- **VirusTotal Offline**
+- **Google**
+- **Web Browser**
+
+---
 
 
