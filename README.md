@@ -16,6 +16,9 @@ The focus is on developing real-world SOC analyst skills, including:
 - SIEM-based alert triage
 - Windows and Linux security monitoring
 - Understanding attacker techniques and behaviour
+- Threat intelligence research and IOC enrichment
+- Malware analysis and suspicious file investigation
+- Incident investigation and response
 
 This portfolio combines both offensive and defensive security fundamentals to better understand how attacks occur and how they are detected and mitigated.
 
@@ -53,6 +56,13 @@ This portfolio combines both offensive and defensive security fundamentals to be
 - IDOR (Broken Access Control)
 - Web application vulnerability analysis
 
+### Threat Intelligence
+- IOC enrichment and correlation
+- IP address and file hash investigation
+- Malware family attribution
+- External threat intelligence research
+- Attack campaign and technique analysis
+
 ---
 
 ## Repository Structure
@@ -86,9 +96,9 @@ This repository is continuously expanded as I progress through practical cyberse
 | Phishing Analysis |  Active | The Greenholt Phish, Snapped Phish-ing Line |
 | Network Security |  Active | Wireshark: Traffic Analysis, Snort |
 | Threat Detection |  Active | Detecting Web Shells, Windows Threat Detection 3, Linux Threat Detection 3 |
-| Threat Intelligence |  In Progress | Invite Only |
+| Threat Intelligence |  Active | Invite Only |
 | Malware Analysis | Active | Shadow Trace |
-| SIEM Investigations |  Planned | Alert Triage With Splunk |
+| SIEM Investigations |  In Progress | Alert Triage With Splunk |
 | Incident Response |  Planned | Tempest |
 
 New write-ups will be added as the portfolio evolves.
