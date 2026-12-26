@@ -1,7 +1,5 @@
 # Invite Only
 
----
-
 # 1. Overview
 
 This investigation is based on the **Invite Only** room from TryHackMe. In this scenario, a SOC analyst working for TrySecureMe, a Managed Server Provider, is tasked with investigating suspicious indicators escalated by a Level 1 analyst.
@@ -72,9 +70,9 @@ This file was recorded as an artefact dropped by the investigated sample, provid
 
 To investigate the execution chain further, the hash associated with `installer.exe` was searched in VirusTotal Offline. The **Dropped Files** section of its report revealed four malicious files, listed in the following order:
 
-1. `searchhost.exe`
+1. `searchHost.exe`
 2. `syshelpers.exe`
-3. `nat.vbs`
+3. `nat1.vbs`
 4. `runsys.vbs`
 
 The presence of multiple executable and VBScript files indicates a multi-file malware delivery process. These relationships expanded the investigation beyond the initial flagged hash.
