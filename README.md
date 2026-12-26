@@ -41,10 +41,12 @@ This portfolio combines both offensive and defensive security fundamentals to be
 - Malicious URL and domain investigation
 - Campaign-level phishing analysis
 
-### Malware Concepts
-- Living Off The Land techniques
-- Behaviour-based detection approaches
-- Threat actor activity analysis
+### Malware Analysis
+- Static malware analysis
+- Suspicious executable identification
+- IOC extraction and analysis
+- Encoded data and URL investigation
+- Suspicious process and command-line analysis
 
 ### Offensive Security Fundamentals
 - SQL Injection
@@ -84,8 +86,8 @@ This repository is continuously expanded as I progress through practical cyberse
 | Phishing Analysis |  Active | The Greenholt Phish, Snapped Phish-ing Line |
 | Network Security |  Active | Wireshark: Traffic Analysis, Snort |
 | Threat Detection |  Active | Detecting Web Shells, Windows Threat Detection 3, Linux Threat Detection 3 |
-| Threat Intelligence |  Planned | Invite Only |
-| Malware Analysis |  In progress | Living Off the Land Attacks |
+| Threat Intelligence |  In Progress | Invite Only |
+| Malware Analysis | Completed | Shadow Trace |
 | SIEM Investigations |  Planned | Alert Triage With Splunk |
 | Incident Response |  Planned | Tempest |
 
@@ -102,8 +104,8 @@ All write-ups follow a structured investigative approach:
 - Evidence collection
 - Log / traffic investigation
 - Indicator of Compromise (IOC) identification
-- MITRE ATT&CK mapping
-- Impact assessment
+- MITRE ATT&CK mapping (where applicable)
+- Findings and impact assessment
 - Mitigation recommendations
 - Key lessons learned
 
@@ -118,9 +120,11 @@ This methodology reflects a SOC-oriented investigation workflow.
 - Wireshark
 - Snort
 - Burp Suite
+- PEStudio
 - Nmap
 - Linux
 - Windows Event Logs
+- Windows PowerShell
 - Python
 - Bash
 - SQL
