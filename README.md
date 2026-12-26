@@ -87,7 +87,7 @@ This repository is continuously expanded as I progress through practical cyberse
 | Network Security |  Active | Wireshark: Traffic Analysis, Snort |
 | Threat Detection |  Active | Detecting Web Shells, Windows Threat Detection 3, Linux Threat Detection 3 |
 | Threat Intelligence |  In Progress | Invite Only |
-| Malware Analysis | Completed | Shadow Trace |
+| Malware Analysis | Active | Shadow Trace |
 | SIEM Investigations |  Planned | Alert Triage With Splunk |
 | Incident Response |  Planned | Tempest |
 
