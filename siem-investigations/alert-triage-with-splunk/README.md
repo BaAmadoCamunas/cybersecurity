@@ -160,3 +160,128 @@ The combination of extensive authentication failures, successful access, activit
 
 ---
 
+## 3.2. Scenario 2: Persistence Alert
+
+### 3.2.1. Alert Details
+
+| Field | Value |
+|---|---|
+| Alert Name | Potential Task Scheduler Persistence Identified |
+| Alert Time | 30/08/2025 10:06:07 AM |
+| Host | `WIN-H015` |
+| User | `oliver.thompson` |
+| Task Name | `AssessmentTaskOne` |
+| Index | `win-alert` |
+| Classification | True Positive |
+
+---
+
+### 3.2.2. Initial Assessment
+
+The alert indicated that a potentially suspicious scheduled task had been created on a Windows system. Before examining the SIEM data, the host and user context were considered. The hostname `WIN-H015` suggested that the affected system was a Windows workstation rather than a dedicated server.
+
+The identity information provided by the lab identified `oliver.thompson` as a System Engineer. Although scheduled task creation can be legitimate administrative activity, the task's behaviour needed to be examined to determine whether it was consistent with the user's expected responsibilities.
+
+---
+
+### 3.2.3. Scheduled Task Creation Analysis
+
+Windows Security Event ID `4698` records scheduled task creation. The initial search identified events associated with the task name `AssessmentTaskOne`.
+
+    index="win-alert" EventCode=4698 AssessmentTaskOne
+    | table _time EventCode user_name host Task_Name Message
+
+The search returned a single event associated with the suspicious task. The event's `Message` field was examined to identify the task's trigger configuration, execution command and security principal.
+
+---
+
+#### 3.2.3.1. Task Configuration and Execution
+
+The task configuration revealed several suspicious characteristics:
+
+- The task was configured to execute daily at the same time.
+- The task was created on a user workstation.
+- The execution involved `certutil` to download a remote executable.
+- The downloaded file was saved in the Temp directory under the name `DataCollector.exe`.
+- The original remote filename was `rv.exe`.
+- A PowerShell `Start-Process` command was used to launch the downloaded executable.
+- The activity was configured to run under the `oliver.thompson` account.
+
+The use of `certutil` to retrieve an executable, followed by its execution through PowerShell, is highly suspicious in this context. The recurring schedule also indicates an attempt to maintain execution over time.
+
+---
+
+#### 3.2.3.2. Task Creation Process Investigation
+
+The next step was to identify the process responsible for creating the malicious scheduled task. Windows process creation events were examined using Event ID `1`.
+
+    index="win-alert" EventCode=1 *AssessmentTaskOne*
+    | table _time ComputerName CommandLine ProcessId ParentProcessId ParentImage ParentName
+
+The investigation identified:
+
+- **Process ID:** `5816`
+- **Parent process:** `cmd.exe`
+
+The parent process information provides additional context about how the task creation command was initiated.
+
+![Task creation process](images/alert-triage-task-creation-process.png)
+
+---
+
+### 3.2.4. Discovery Activity
+
+The investigation then examined Windows Security Event ID `4799`, which records enumeration of a security-enabled local group.
+
+    index="win-alert" EventCode=4799 user_name="oliver.thompson"
+    | table _time ComputerName user_name Group_Name
+
+The results showed that the attacker enumerated the local group:
+
+- **Group:** `Administrators`
+
+This activity is consistent with discovery of local privileges and group membership information.
+
+![Administrators group enumeration](images/alert-triage-admin-group-enumeration.png)
+
+---
+
+### 3.2.5. Source Workstation Identification
+
+To identify the workstation from which the threat actor accessed `WIN-H015`, Windows authentication events were examined. The investigation focused on Event IDs `4624` and `4625`, representing successful and failed logon events respectively.
+
+    index="win-alert" ComputerName=WIN-H015 EventCode=4624 OR EventCode=4625
+    | table _time ComputerName Account_Name Logon_Type Source_Network_Address Workstation_Name
+
+The investigation identified the originating workstation as:
+
+- **Source workstation:** `DEV-QA-SERVER`
+
+This provides an additional lead for investigating the origin of the compromise and possible lateral movement.
+
+![Source workstation](images/alert-triage-source-workstation.png)
+
+---
+
+### 3.2.6. Scenario Findings
+
+The investigation established the following:
+
+1. A scheduled task named `AssessmentTaskOne` was created on `WIN-H015`.
+2. The task was associated with the `oliver.thompson` account.
+3. The task was configured to execute repeatedly.
+4. The task used `certutil` to download `rv.exe` from the `tryhotme` domain.
+5. The downloaded executable was saved as `DataCollector.exe` in the Temp directory.
+6. PowerShell `Start-Process` was used to launch the executable.
+7. The process responsible for task creation had PID `5816`, with `cmd.exe` identified as its parent.
+8. The attacker enumerated the local `Administrators` group.
+9. Authentication logs identified `DEV-QA-SERVER` as the source workstation.
+
+The combination of recurring scheduled execution, remote executable retrieval and subsequent process launch is consistent with an attempt to establish persistence on the compromised workstation. The source workstation and the compromised user account should be investigated further to determine the initial access vector.
+
+**Assessment:** True Positive.
+
+**Escalation:** The alert should be escalated to an L2 SOC analyst and the Incident Response team.
+
+---
+
