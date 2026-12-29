@@ -1,20 +1,20 @@
-# SIEM Investigations
+# Alert Triage With Splunk
 
-This section focuses on investigating security alerts using SIEM platforms such as Splunk and Elastic Stack.
+# 1. Scenario Overview
 
-## Overview
+This investigation documents the analysis of three security alerts using Splunk in a simulated Security Operations Centre (SOC) environment.
 
-The goal is to analyze logs, correlate events, and triage alerts in order to identify potential security incidents.
+The objective was to investigate suspicious activity across Linux and Windows systems, as well as a vulnerable web server, identify indicators of compromise (IOCs), reconstruct relevant attack activity and determine whether each alert represented a genuine security incident.
 
-Topics may include:
-- Alert triage and investigation
-- Log correlation
-- Splunk-based analysis
-- Elastic Stack investigations
+The investigation covered three scenarios:
 
-## Status
+1. **Initial Access Alert:** Linux brute-force activity, successful authentication, privilege escalation and account creation.
+2. **Persistence Alert:** suspicious Windows scheduled task creation, process investigation, group enumeration and source workstation identification.
+3. **Web Shell Alert:** web server reconnaissance, brute-force activity against WordPress and subsequent interaction with a suspected web shell.
 
-Work in progress. Write-ups will be added as they are completed.
+All investigations were conducted using Splunk and the log data provided by the TryHackMe lab.
+
+---
 
 
 
