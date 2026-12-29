@@ -16,5 +16,18 @@ All investigations were conducted using Splunk and the log data provided by the 
 
 ---
 
+# 2. Objectives
+
+- Investigate and validate security alerts using SIEM data.
+- Identify suspicious authentication patterns and brute-force activity.
+- Investigate privilege escalation and persistence mechanisms.
+- Analyse Windows process creation and scheduled task events.
+- Identify suspicious web requests and potential web shell activity.
+- Extract and correlate relevant IOCs.
+- Classify alerts and determine appropriate escalation actions.
+- Develop evidence-based incident findings and mitigation recommendations.
+
+---
+
 
 
