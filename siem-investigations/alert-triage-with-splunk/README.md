@@ -285,3 +285,146 @@ The combination of recurring scheduled execution, remote executable retrieval an
 
 ---
 
+## 3.3. Scenario 3: Web Shell Alert
+
+### 3.3.1. Alert Details
+
+| Field | Value |
+|---|---|
+| Alert Name | Potential Web Shell Upload Detected |
+| Alert Time | 14/09/2025 09:31:51 AM |
+| Resource | `http://web.trywinme.thm` |
+| Suspicious IP | `171.251.232.40` |
+| Index | `web-alert` |
+| Classification | True Positive |
+
+---
+
+### 3.3.2. Initial Assessment
+
+The alert indicated suspicious activity targeting an organisational web server. The source IP address `171.251.232.40` was identified as suspicious and was checked using AbuseIPDB.
+
+The lab's threat intelligence lookup indicated that the address had been reported as malicious more than 3,000 times. This reputation information provided additional context for the investigation, although IP reputation alone is not sufficient to establish malicious activity. The web server logs were therefore examined to identify the actions performed by the source.
+
+---
+
+### 3.3.3. Brute-Force Activity Analysis
+
+The initial search examined requests originating from the suspicious IP address.
+
+    index=web-alert 171.251.232.40
+    | table _time clientip useragent uri_path method status
+    | sort + _time
+
+The results showed a large number of requests associated with the source IP.
+
+The User-Agent field contained:
+
+- `Mozilla/5.0 (Hydra)`
+
+Hydra is commonly used for automated login attempts and password brute-force activity. The requests targeted the WordPress login endpoint:
+
+- `wp-login.php`
+
+This behaviour was consistent with an attempt to gain unauthorised access to the WordPress administration interface.
+
+---
+
+#### 3.3.3.1. Brute-Force Timeline
+
+A focused search was used to identify the first observed request associated with Hydra.
+
+    index=web-alert 171.251.232.40 "wp-login.php"
+    | search useragent="Mozilla/5.0 (Hydra)"
+    | sort + _time
+    | table _time clientip uri_path method status useragent
+
+The first observed brute-force request occurred at:
+
+- **2025-09-14 21:20:27**
+
+![Hydra brute-force timeline](images/alert-triage-hydra-brute-force-timeline.png)
+
+---
+
+### 3.3.4. Web Shell Activity Investigation
+
+Although the Hydra activity indicated an attempt to compromise the WordPress login, the alert specifically concerned a potential web shell. To investigate this, the Hydra User-Agent was excluded from the search results.
+
+    index=web-alert 171.251.232.40 useragent!="Mozilla/5.0 (Hydra)"
+    | table _time clientip useragent uri_path referer referer_domain method status
+
+The results revealed a suspicious POST request to:
+
+- `admin-ajax.php`
+
+The request contained a referer pointing to:
+
+- `theme-editor.php?file=b374k.php`
+
+The reference to `b374k.php` was particularly suspicious because it suggested interaction with a PHP file through the WordPress theme editor. The presence of this filename warranted further investigation.
+
+---
+
+### 3.3.5. Web Shell Interaction Analysis
+
+A focused search was performed to identify all activity associated with `b374k.php`.
+
+    index=web-alert 171.251.232.40 b374k.php
+    | table _time clientip useragent uri_path referer referer_domain method status
+    | sort + _time
+
+The results showed that the suspicious source successfully accessed the suspected web shell file. Four successful POST requests were observed, indicating interaction with the file. The logs established that the file was being accessed and used, but did not reveal how it was initially uploaded to the server.
+
+---
+
+#### 3.3.5.1. Web Shell User-Agent
+
+The User-Agent associated with the web shell interaction was identified as:
+
+    Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36
+
+![Web shell user agent](images/alert-triage-web-shell-user-agent.png)
+
+---
+
+#### 3.3.5.2. POST Request Analysis
+
+The number of requests made through the suspected web shell was examined using the following search.
+
+    index=web-alert 171.251.232.40 b374k.php
+    | table _time method uri_path status
+    | sort + _time
+
+Four POST requests were identified.
+
+![Web shell POST requests](images/alert-triage-web-shell-post-requests.png)
+
+---
+
+### 3.3.6. Web Shell Identification
+
+Additional research was conducted on the filename `b374k.php`. The research identified `b374k` as a known PHP web shell, providing further support for the suspicion that the file was being used to interact with the compromised web server. The combination of the suspicious filename, unusual WordPress request context, and repeated successful POST requests strongly supported the web shell hypothesis.
+
+---
+
+### 3.3.7. Scenario Findings
+
+The investigation established the following sequence:
+
+1. The source IP `171.251.232.40` generated a large number of requests against the web server.
+2. Requests using the Hydra User-Agent targeted `wp-login.php`, indicating brute-force activity.
+3. The first observed Hydra request occurred at `2025-09-14 21:20:27`.
+4. Additional activity revealed a POST request to `admin-ajax.php` with a referer containing `theme-editor.php?file=b374k.php`.
+5. Further investigation identified access to the suspected web shell `b374k.php`.
+6. Four successful POST requests were observed through the suspected web shell.
+7. The User-Agent used during web shell interaction identified a Chrome 138 browser on Windows.
+
+The logs confirmed suspicious web shell interaction but did not establish the original upload mechanism or the specific commands executed through the shell. The available evidence also does not conclusively establish whether the preceding Hydra brute-force activity resulted in successful WordPress authentication.
+
+**Assessment:** True Positive.
+
+**Escalation:** The incident should be escalated to SOC L2 and the Incident Response team for further investigation, containment, and remediation.
+
+---
+
