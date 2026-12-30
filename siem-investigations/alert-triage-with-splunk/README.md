@@ -561,3 +561,7 @@ This investigation demonstrated several important SOC analysis practices:
 - **MITRE ATT&CK**
 
 ---
+
+# 9. Disclaimer
+
+This analysis was performed in a controlled laboratory environment provided by TryHackMe for educational purposes only.
