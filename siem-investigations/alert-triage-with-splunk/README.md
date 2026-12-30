@@ -428,3 +428,50 @@ The logs confirmed suspicious web shell interaction but did not establish the or
 
 ---
 
+# 4. Indicators of Compromise (IOCs)
+
+The following indicators were identified during the investigation.
+
+| Scenario | Indicator | Value | Context |
+|---|---|---|---|
+| Initial Access | Source IP | `10.10.242.248` | SSH brute-force activity |
+| Initial Access | Target Host | `tryhackme-2404` | Linux host |
+| Initial Access | Target Account | `john.smith` | 500 failed authentication attempts |
+| Initial Access | Created Account | `system-utm` | Potential persistence |
+| Persistence | Target Host | `WIN-H015` | Windows workstation |
+| Persistence | User Account | `oliver.thompson` | Scheduled task principal |
+| Persistence | Scheduled Task | `AssessmentTaskOne` | Suspicious recurring task |
+| Persistence | Process ID | `5816` | Process responsible for task creation |
+| Persistence | Parent Process | `cmd.exe` | Parent of task creation process |
+| Persistence | Remote Domain | `tryhotme` | Associated with executable retrieval |
+| Persistence | Downloaded File | `rv.exe` | Original remote executable filename |
+| Persistence | Saved File | `DataCollector.exe` | Executable saved in Temp |
+| Persistence | Source Workstation | `DEV-QA-SERVER` | Originating workstation identified in authentication logs |
+| Web Shell | Source IP | `171.251.232.40` | Brute-force and web shell activity |
+| Web Shell | Target Resource | `web.trywinme.thm` | Affected web server |
+| Web Shell | Login Endpoint | `wp-login.php` | Hydra brute-force target |
+| Web Shell | Suspicious File | `b374k.php` | Identified PHP web shell |
+| Web Shell | Request Endpoint | `admin-ajax.php` | Associated with suspicious POST request |
+| Web Shell | User-Agent | `Mozilla/5.0 (Hydra)` | Automated login attempts |
+
+---
+
+# 5. MITRE ATT&CK Mapping
+
+The observed activity can be associated with the following MITRE ATT&CK techniques.
+
+| Technique ID | Technique | Scenario | Evidence |
+|---|---|---|---|
+| T1110 | Brute Force | Initial Access / Web Shell | Repeated SSH and WordPress login attempts |
+| T1078 | Valid Accounts | Initial Access | Successful authentication involving `john.smith` |
+| T1136.001 | Create Account: Local Account | Initial Access | Creation of `system-utm` |
+| T1548.003 | Sudo and Sudo Caching | Initial Access | Activity involving the `root` account; exact mechanism not established |
+| T1053.005 | Scheduled Task | Persistence | Recurring Windows scheduled task |
+| T1059.001 | PowerShell | Persistence | PowerShell `Start-Process` execution |
+| T1105 | Ingress Tool Transfer | Persistence | Remote executable retrieval using `certutil` |
+| T1069.001 | Permission Groups Discovery: Local Groups | Persistence | Enumeration of the local `Administrators` group |
+| T1505.003 | Server Software Component: Web Shell | Web Shell | Interaction with the suspected `b374k.php` web shell |
+
+Technique mapping is based on the observed behaviour and available evidence. Where the precise mechanism could not be established, the mapping should be treated as a potential association rather than definitive proof of every technique's execution.
+
+---
