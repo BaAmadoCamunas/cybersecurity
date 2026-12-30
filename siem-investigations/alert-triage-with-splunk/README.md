@@ -550,3 +550,14 @@ This investigation demonstrated several important SOC analysis practices:
 - **Escalation is part of the SOC workflow:** L1 analysts should identify suspicious activity, preserve evidence, document findings and escalate incidents requiring deeper investigation.
 
 ---
+
+# Tools Used
+
+- **Splunk**
+- **Windows Security Logs**
+- **Linux Authentication Logs** 
+- **Web Server Logs**
+- **AbuseIPDB**
+- **MITRE ATT&CK**
+
+---
