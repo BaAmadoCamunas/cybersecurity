@@ -475,3 +475,78 @@ The observed activity can be associated with the following MITRE ATT&CK techniqu
 Technique mapping is based on the observed behaviour and available evidence. Where the precise mechanism could not be established, the mapping should be treated as a potential association rather than definitive proof of every technique's execution.
 
 ---
+
+# 6. Overall Findings and Incident Assessment
+
+All three alerts were classified as **True Positives** based on the evidence identified during the investigation.
+
+| Scenario | Primary Finding | Classification | Recommended Escalation |
+|---|---|---|---|
+| Initial Access Alert | SSH brute force, successful access, root activity and account creation | True Positive | SOC L2 / Incident Response |
+| Persistence Alert | Malicious scheduled task, remote executable retrieval and suspicious process execution | True Positive | SOC L2 / Incident Response |
+| Web Shell Alert | Hydra brute-force activity and interaction with a suspected PHP web shell | True Positive | SOC L2 / Incident Response |
+
+The investigations demonstrate how seemingly separate events can reveal a broader compromise when authentication logs, process events, scheduled task records and web server logs are correlated. The available evidence supports escalation of all three incidents for deeper investigation.
+
+---
+
+# 7. Mitigation and Recommendations
+
+## 7.1. Linux Environment
+
+- Isolate the affected host if compromise is confirmed.
+- Review SSH authentication logs for additional suspicious access.
+- Investigate the `john.smith` and `system-utm` accounts.
+- Validate the legitimacy of newly created local accounts.
+- Review `sudo`, `su`, and session activity to establish the exact privilege escalation mechanism.
+- Rotate credentials associated with potentially compromised accounts.
+- Restrict SSH access to authorised systems and users.
+- Implement appropriate account lockout, rate limiting, and authentication monitoring.
+- Review persistence mechanisms, scheduled jobs, and other system modifications.
+
+---
+
+## 7.2. Windows Environment
+
+- Isolate `WIN-H015` if compromise is confirmed.
+- Investigate the `AssessmentTaskOne` scheduled task and remove it after preserving relevant evidence.
+- Analyse the downloaded executable `DataCollector.exe` in a controlled environment.
+- Investigate the original download source and associated domain.
+- Review PowerShell, process creation and Windows Security logs for additional suspicious activity.
+- Investigate `DEV-QA-SERVER` to determine whether it was compromised or used as an access point.
+- Review the `oliver.thompson` account for suspicious authentication and administrative activity.
+- Audit local group membership and investigate unexpected privilege changes.
+- Search the environment for additional scheduled tasks or related downloaded files.
+
+---
+
+## 7.3. Web Server Environment
+
+- Restrict access to the affected web server while preserving forensic evidence.
+- Investigate and safely remove the suspected `b374k.php` web shell after evidence collection.
+- Review WordPress authentication logs and determine whether any account was successfully compromised.
+- Investigate the original web shell upload mechanism.
+- Analyse web server logs for commands or actions performed through the shell.
+- Review WordPress plugins, themes, file permissions, and administrative accounts.
+- Patch vulnerable components and remove unnecessary or outdated plugins.
+- Block or monitor confirmed malicious source infrastructure where appropriate.
+- Rotate potentially compromised WordPress and server credentials.
+- Review the server for additional unauthorised PHP files or persistence mechanisms.
+
+---
+
+# 8. Lessons Learned
+
+This investigation demonstrated several important SOC analysis practices:
+
+- **Alert context matters:** hostnames, user roles, timestamps and asset information help establish whether activity is expected.
+- **Authentication analysis is essential:** high volumes of failed logins can reveal brute-force activity, while successful authentication may indicate that an attack progressed.
+- **Correlating events reveals attack progression:** authentication, privilege escalation and account creation events can provide a clearer picture of a Linux compromise.
+- **Process investigation provides execution context:** Windows process creation events can identify the process responsible for suspicious activity and its parent process.
+- **Persistence requires behavioural analysis:** scheduled tasks should be assessed based on their triggers, execution commands and security principals.
+- **Web logs contain valuable evidence:** User-Agent strings, HTTP methods, referer values and requested paths can reveal suspicious activity and potential web shell interaction.
+- **Threat intelligence enriches investigations:** external reputation information and research can provide useful context for suspicious IP addresses, domains and filenames.
+- **Evidence-based reporting is critical:** findings should distinguish confirmed observations from assumptions and unresolved questions.
+- **Escalation is part of the SOC workflow:** L1 analysts should identify suspicious activity, preserve evidence, document findings and escalate incidents requiring deeper investigation.
+
+---
